@@ -13,7 +13,8 @@
             "WINDOWS",
             "LINUX",
             "ANDROID",
-            "MACOS"
+            "MACOS",
+            "OHOS"
         ],
         "url": "https://vulkan.lunarg.com/doc/sdk/latest/windows/khronos_validation_layer.html",
         "instance_extensions": [
@@ -69,7 +70,7 @@
                 {
                     "label": "Standard",
                     "description": "Good default validation setup that balance validation coverage and performance.",
-                    "platforms": [ "WINDOWS", "LINUX", "MACOS", "ANDROID" ],
+                    "platforms": [ "WINDOWS", "LINUX", "MACOS", "ANDROID", "OHOS" ],
                     "status": "STABLE",
                     "settings": [
                         { "key": "validate_core", "value": true },
@@ -123,7 +124,7 @@
                 {
                     "label": "Best Practices",
                     "description": "Provides warnings on valid API usage that is potential API misuse.",
-                    "platforms": [ "WINDOWS", "LINUX", "MACOS", "ANDROID" ],
+                    "platforms": [ "WINDOWS", "LINUX", "MACOS", "ANDROID", "OHOS" ],
                     "status": "STABLE",
                     "settings": [
                         { "key": "validate_core", "value": false },
@@ -150,7 +151,7 @@
                 {
                     "label": "Synchronization",
                     "description": "Identify resource access conflicts due to missing or incorrect synchronization operations between actions reading or writing the same regions of memory.",
-                    "platforms": [ "WINDOWS", "LINUX", "MACOS", "ANDROID" ],
+                    "platforms": [ "WINDOWS", "LINUX", "MACOS", "ANDROID", "OHOS" ],
                     "status": "STABLE",
                     "settings": [
                         { "key": "validate_core", "value": false },
@@ -266,7 +267,7 @@
                     "description": "Control of the Validation layer validation",
                     "type": "GROUP",
                     "expanded": true,
-                    "platforms": [ "WINDOWS", "LINUX", "MACOS", "ANDROID" ],
+                    "platforms": [ "WINDOWS", "LINUX", "MACOS", "ANDROID", "OHOS" ],
                     "settings": [
                         {
                             "key": "fine_grained_locking",
@@ -1063,7 +1064,7 @@
                             "default": false,
                             "expanded": true,
                             "status": "STABLE",
-                            "platforms": [ "WINDOWS", "LINUX", "MACOS", "ANDROID" ],
+                            "platforms": [ "WINDOWS", "LINUX", "MACOS", "ANDROID", "OHOS" ],
                             "settings": [
                                 {
                                     "key": "validate_best_practices_arm",
@@ -1071,7 +1072,7 @@
                                     "description": "Outputs warnings for spec-conforming but non-ideal code on ARM GPUs.",
                                     "type": "BOOL",
                                     "default": false,
-                                    "platforms": [ "WINDOWS", "LINUX", "MACOS", "ANDROID" ],
+                                    "platforms": [ "WINDOWS", "LINUX", "MACOS", "ANDROID", "OHOS" ],
                                     "dependence": {
                                         "mode": "ALL",
                                         "settings": [
@@ -1113,7 +1114,7 @@
                                     "description": "Outputs warnings for spec-conforming but non-ideal code on NVIDIA GPUs.",
                                     "type": "BOOL",
                                     "default": false,
-                                    "platforms": [ "WINDOWS", "LINUX", "ANDROID" ],
+                                    "platforms": [ "WINDOWS", "LINUX", "ANDROID", "OHOS" ],
                                     "dependence": {
                                         "mode": "ALL",
                                         "settings": [
@@ -1129,7 +1130,7 @@
                     "key": "debug_action",
                     "label": "Debug Action",
                     "description": "Specifies what action is to be taken when a layer reports information",
-                    "platforms": [ "WINDOWS", "LINUX", "MACOS", "ANDROID" ],
+                    "platforms": [ "WINDOWS", "LINUX", "MACOS", "ANDROID", "OHOS" ],
                     "type": "FLAGS",
                     "flags": [
                         {
@@ -1178,7 +1179,7 @@
                     "key": "report_flags",
                     "label": "Message Severity",
                     "description": "Comma-delineated list of options specifying the types of messages to be reported",
-                    "platforms": [ "WINDOWS", "LINUX", "MACOS", "ANDROID" ],
+                    "platforms": [ "WINDOWS", "LINUX", "MACOS", "ANDROID", "OHOS" ],
                     "type": "FLAGS",
                     "flags": [
                         {
@@ -1240,7 +1241,7 @@
                     "key": "enable_message_limit",
                     "label": "Limit Duplicated Messages",
                     "description": "Enable limiting of duplicate messages.",
-                    "platforms": [ "WINDOWS", "LINUX", "MACOS", "ANDROID" ],
+                    "platforms": [ "WINDOWS", "LINUX", "MACOS", "ANDROID", "OHOS" ],
                     "type": "BOOL",
                     "default": true,
                     "settings": [
@@ -1267,7 +1268,7 @@
                     "key": "message_id_filter",
                     "label": "Mute Message VUIDs",
                     "description": "List of VUIDs and VUID identifiers which are to be IGNORED by the validation layer",
-                    "platforms": [ "WINDOWS", "LINUX", "MACOS", "ANDROID" ],
+                    "platforms": [ "WINDOWS", "LINUX", "MACOS", "ANDROID", "OHOS" ],
                     "type": "LIST",
                     "env": "VK_LAYER_MESSAGE_ID_FILTER",
                     "default": []
@@ -1276,7 +1277,7 @@
                     "key": "message_format",
                     "label": "Message Format",
                     "description": "Specifies how error messages are reported",
-                    "platforms": [ "WINDOWS", "LINUX", "MACOS", "ANDROID" ],
+                    "platforms": [ "WINDOWS", "LINUX", "MACOS", "ANDROID", "OHOS" ],
                     "type": "GROUP",
                     "expanded": true,
                     "settings": [
@@ -1398,7 +1399,7 @@
                             "label": "Synchronization",
                             "description": "This feature reports resource access conflicts due to missing or incorrect synchronization operations between actions (Draw, Copy, Dispatch, Blit) reading or writing the same regions of memory.",
                             "url": "${LUNARG_SDK}/synchronization_usage.html",
-                            "platforms": [ "WINDOWS", "LINUX", "MACOS", "ANDROID" ],
+                            "platforms": [ "WINDOWS", "LINUX", "MACOS", "ANDROID", "OHOS" ],
                             "deprecated_by_key": "validate_sync"
                         },
                         {
@@ -1429,14 +1430,14 @@
                             "label": "Best Practices",
                             "description": "Activating this feature enables the output of warnings related to common misuse of the API, but which are not explicitly prohibited by the specification.",
                             "url": "${LUNARG_SDK}/best_practices.html",
-                            "platforms": [ "WINDOWS", "LINUX", "MACOS", "ANDROID" ],
+                            "platforms": [ "WINDOWS", "LINUX", "MACOS", "ANDROID", "OHOS" ],
                             "deprecated_by_key": "validate_best_practices"
                         },
                         {
                             "key": "VALIDATION_CHECK_ENABLE_VENDOR_SPECIFIC_ARM",
                             "label": "ARM-specific best practices",
                             "description": "Activating this feature enables the output of warnings related to ARM-specific misuse of the API, but which are not explicitly prohibited by the specification.",
-                            "platforms": [ "WINDOWS", "LINUX", "MACOS", "ANDROID" ],
+                            "platforms": [ "WINDOWS", "LINUX", "MACOS", "ANDROID", "OHOS" ],
                             "deprecated_by_key": "validate_best_practices_arm"
                         },
                         {
@@ -1457,14 +1458,14 @@
                             "key": "VALIDATION_CHECK_ENABLE_VENDOR_SPECIFIC_NVIDIA",
                             "label": "NVIDIA-specific best practices",
                             "description": "Activating this feature enables the output of warnings related to NVIDIA-specific misuse of the API, but which are not explicitly prohibited by the specification.",
-                            "platforms": [ "WINDOWS", "LINUX", "ANDROID" ],
+                            "platforms": [ "WINDOWS", "LINUX", "ANDROID", "OHOS" ],
                             "deprecated_by_key": "validate_best_practices_nvidia"
                         },
                         {
                             "key": "VALIDATION_CHECK_ENABLE_VENDOR_SPECIFIC_ALL",
                             "label": "Hardware specific best practices",
                             "description": "Activating this feature enables all vendor specific best practices.",
-                            "platforms": [ "WINDOWS", "LINUX", "ANDROID" ]
+                            "platforms": [ "WINDOWS", "LINUX", "ANDROID", "OHOS" ]
                         }
                     ],
                     "default": []

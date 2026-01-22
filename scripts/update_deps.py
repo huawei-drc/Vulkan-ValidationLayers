@@ -271,6 +271,7 @@ import argparse
 import json
 import os
 import os.path
+import re
 import subprocess
 import sys
 import platform
@@ -421,6 +422,11 @@ class GoodRepo(object):
         for cmake_var in self._args.cmake_var:
             if "android.toolchain.cmake" in cmake_var:
                 target_platform = 'android'
+            elif "ohos.toolchain.cmake" in cmake_var:
+                target_platform = 'ohos'
+
+        # Store target platform for use in CMakeConfig
+        self.target_platform = target_platform
 
         self.on_build_platform = False
         if self.build_platforms == [] or target_platform in self.build_platforms:
@@ -571,6 +577,77 @@ class GoodRepo(object):
             for p in self.prebuild_windows:
                 command_output(shlex.split(p), self.repo_dir)
 
+    def PatchAndRegenerateForOHOS(self, repos):
+        """Patch VUL's safe_struct_generator.py for OHOS and regenerate code.
+
+        OHOS types (OH_NativeBuffer, OHNativeWindow) are opaque like Android's
+        AHardwareBuffer and cannot be deep-copied. This patches VUL's generator
+        to treat them as abstract types (shallow pointer copy).
+
+        Note: OHNativeWindow is a typedef to struct NativeWindow, but the generator
+        sees the typedef name, so we must add 'OHNativeWindow' not 'NativeWindow'.
+        """
+        if self.name != 'Vulkan-Utility-Libraries' or self.target_platform != 'ohos':
+            return
+
+        generator_path = os.path.join(self.repo_dir, 'scripts', 'generators', 'safe_struct_generator.py')
+        if not os.path.isfile(generator_path):
+            print(f"WARNING: Cannot find {generator_path}, skipping OHOS patch", flush=True)
+            return
+
+        with open(generator_path, 'r') as f:
+            content = f.read()
+
+        # Check if already patched (look for OHOS typedef name)
+        if 'OHNativeWindow' in content:
+            if VERBOSE:
+                print(f"INFO: {generator_path} already contains OHOS types", flush=True)
+            return
+
+        # Add OHOS types to abstract_types list
+        # These are opaque types that should use shallow pointer copy, not deep copy
+        # OHNativeWindow is used in VkSurfaceCreateInfoOHOS.window
+        # OH_NativeBuffer is used in VkImportNativeBufferInfoOHOS.buffer
+        ohos_types = "'OH_NativeBuffer',\n            'OHNativeWindow'"
+        pattern = r"(self\.abstract_types\s*=\s*\[[^\]]+)'_screen_buffer'"
+        replacement = rf"\1'_screen_buffer',\n            {ohos_types}"
+
+        new_content, count = re.subn(pattern, replacement, content, count=1)
+        if count == 0:
+            print(f"WARNING: Could not patch {generator_path}", flush=True)
+            return
+
+        with open(generator_path, 'w') as f:
+            f.write(new_content)
+
+        print(f"Patched {generator_path} with OHOS abstract types", flush=True)
+
+        # Regenerate VUL code with patched generator
+        # Find Vulkan-Headers install dir from repos (it's a dependency of VUL)
+        headers_install = None
+        for repo in repos:
+            if repo.name == 'Vulkan-Headers':
+                headers_install = repo.install_dir
+                break
+
+        if not headers_install:
+            print("WARNING: Could not find Vulkan-Headers, skipping VUL regeneration", flush=True)
+            return
+
+        registry_path = os.path.join(headers_install, 'share', 'vulkan', 'registry')
+        if not os.path.isdir(registry_path):
+            print(f"WARNING: Registry path {registry_path} not found, skipping VUL regeneration", flush=True)
+            return
+
+        generate_script = os.path.join(self.repo_dir, 'scripts', 'generate_source.py')
+        if not os.path.isfile(generate_script):
+            print(f"WARNING: VUL generate_source.py not found, skipping regeneration", flush=True)
+            return
+
+        print(f"Regenerating VUL code for OHOS...", flush=True)
+        command_output(['python3', generate_script, registry_path], self.repo_dir)
+        print("VUL code regenerated successfully", flush=True)
+
     def CustomBuild(self, repo_dict):
         """Execute any custom_build steps from the repo root"""
         for p in self.custom_build:
@@ -631,6 +708,12 @@ class GoodRepo(object):
             cmake_cmd.append('-D ENABLE_RTTI=ON')
             os.environ['LDFLAGS'] = '-fsanitize=undefined'
 
+        # OHOS platform define for Vulkan
+        # This ensures dependencies like Vulkan-Utility-Libraries compile OHOS-specific code
+        if self.target_platform == 'ohos':
+            cmake_cmd.append('-DCMAKE_CXX_FLAGS=-DVK_USE_PLATFORM_OHOS')
+            cmake_cmd.append('-DCMAKE_C_FLAGS=-DVK_USE_PLATFORM_OHOS')
+
         # Use the CMake -A option to select the platform architecture
         # without needing a Visual Studio generator.
         if platform.system() == 'Windows' and self._args.generator != "Ninja":
@@ -679,6 +762,9 @@ class GoodRepo(object):
 
         # Run any prebuild commands
         self.PreBuild()
+
+        # Patch VUL for OHOS if needed (adds OHOS opaque types to generator)
+        self.PatchAndRegenerateForOHOS(repos)
 
         if self.build_step == 'custom':
             self.CustomBuild(repo_dict)
