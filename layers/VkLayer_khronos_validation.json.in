@@ -16,6 +16,9 @@
             "MACOS",
             "OHOS"
         ],
+        "disable_environment": {
+            "DISABLE_VVL_VALIDATION_LAYER": "1"
+        },
         "url": "https://vulkan.lunarg.com/doc/sdk/latest/windows/khronos_validation_layer.html",
         "instance_extensions": [
             {

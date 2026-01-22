@@ -539,6 +539,11 @@ elseif(ANDROID)
     target_link_options(vvl PRIVATE "-Wl,-z,max-page-size=16384")
 
     target_link_options(vvl PRIVATE LINKER:--version-script=${CMAKE_CURRENT_SOURCE_DIR}/${LAYER_NAME}-android.map)
+elseif(OHOS)
+    # OHOS requires static C++ runtime linkage - the device may not have libc++_shared.so
+    # This matches the working BUILD.gn configuration
+    target_link_options(vvl PRIVATE -static-libstdc++)
+    target_link_options(vvl PRIVATE LINKER:--version-script=${CMAKE_CURRENT_SOURCE_DIR}/${LAYER_NAME}.map)
 else()
     target_link_options(vvl PRIVATE LINKER:--version-script=${CMAKE_CURRENT_SOURCE_DIR}/${LAYER_NAME}.map)
 endif()

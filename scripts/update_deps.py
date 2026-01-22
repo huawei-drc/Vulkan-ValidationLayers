@@ -710,9 +710,12 @@ class GoodRepo(object):
 
         # OHOS platform define for Vulkan
         # This ensures dependencies like Vulkan-Utility-Libraries compile OHOS-specific code
+        # Also use static C++ runtime to avoid dependency on libc++_shared.so which may not be on device
         if self.target_platform == 'ohos':
             cmake_cmd.append('-DCMAKE_CXX_FLAGS=-DVK_USE_PLATFORM_OHOS')
             cmake_cmd.append('-DCMAKE_C_FLAGS=-DVK_USE_PLATFORM_OHOS')
+            cmake_cmd.append('-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++')
+            cmake_cmd.append('-DCMAKE_SHARED_LINKER_FLAGS=-static-libstdc++')
 
         # Use the CMake -A option to select the platform architecture
         # without needing a Visual Studio generator.
